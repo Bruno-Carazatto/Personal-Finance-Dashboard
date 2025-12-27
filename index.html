@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="pt-br" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Personal Finance Dashboard</title>
+    <link rel="stylesheet" href="styles.css" />
+    <!-- Font (opcional). Se quiser 100% offline, pode remover -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  </head>
+
+  <body>
+    <div class="app">
+      <!-- Sidebar -->
+      <aside class="sidebar" aria-label="Menu lateral">
+        <div class="brand">
+          <div class="brand__logo" aria-hidden="true">💰</div>
+          <div class="brand__text">
+            <strong>FinDash</strong>
+            <span>controle financeiro</span>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <a class="nav__item nav__item--active" href="#">
+            <span class="nav__dot" aria-hidden="true"></span>
+            Dashboard
+          </a>
+        </nav>
+
+        <div class="sidebar__footer">
+          <div class="hint">
+            <strong>Dica</strong>
+            <p>Use o filtro por mês e exporte em CSV.</p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main -->
+      <main class="main">
+        <!-- Topbar -->
+        <header class="topbar">
+          <div class="topbar__left">
+            <button class="icon-btn burger" id="btnBurger" aria-label="Abrir menu">
+              ☰
+            </button>
+
+            <div>
+              <h1 class="title">Dashboard</h1>
+              <p class="subtitle">Acompanhe receitas, despesas e saldo do mês.</p>
+            </div>
+          </div>
+
+          <div class="topbar__right">
+            <!-- Filtro por mês (upgrade) -->
+            <div class="field">
+              <label for="monthPicker" class="field__label">Mês</label>
+              <input id="monthPicker" class="field__input" type="month" />
+            </div>
+
+            <!-- Export CSV (upgrade) -->
+            <button class="btn btn--ghost" id="btnExport" type="button">
+              Exportar CSV
+            </button>
+
+            <!-- Dark mode (upgrade) -->
+            <button class="btn btn--soft" id="btnTheme" type="button" aria-pressed="false">
+              🌙 Tema
+            </button>
+
+            <!-- CTA -->
+            <button class="btn btn--primary" id="btnAdd" type="button">
+              + Nova transação
+            </button>
+          </div>
+        </header>
+
+        <!-- KPIs -->
+        <section class="grid kpis" aria-label="Resumo financeiro">
+          <article class="card kpi kpi--balance">
+            <div class="kpi__head">
+              <p class="kpi__label">Saldo total</p>
+              <span class="pill pill--info">Mês</span>
+            </div>
+            <p class="kpi__value" id="kpiBalance">R$ 0,00</p>
+            <p class="kpi__meta" id="kpiBalanceMeta">Atualize adicionando transações</p>
+          </article>
+
+          <article class="card kpi">
+            <div class="kpi__head">
+              <p class="kpi__label">Receitas</p>
+              <span class="pill pill--success">+</span>
+            </div>
+            <p class="kpi__value kpi__value--positive" id="kpiIncome">R$ 0,00</p>
+            <p class="kpi__meta">Entradas no período</p>
+          </article>
+
+          <article class="card kpi">
+            <div class="kpi__head">
+              <p class="kpi__label">Despesas</p>
+              <span class="pill pill--danger">-</span>
+            </div>
+            <p class="kpi__value kpi__value--negative" id="kpiExpense">R$ 0,00</p>
+            <p class="kpi__meta">Saídas no período</p>
+          </article>
+
+          <article class="card kpi">
+            <div class="kpi__head">
+              <p class="kpi__label">Transações</p>
+              <span class="pill pill--muted">#</span>
+            </div>
+            <p class="kpi__value" id="kpiCount">0</p>
+            <p class="kpi__meta">Quantidade no período</p>
+          </article>
+        </section>
+
+        <!-- Charts + Breakdown -->
+        <section class="grid content" id="relatorios" aria-label="Gráficos">
+          <article class="card chart">
+            <div class="card__head">
+              <div>
+                <h2 class="card__title">Gastos por categoria</h2>
+                <p class="card__subtitle">Visão rápida de onde seu dinheiro está indo</p>
+              </div>
+              <div class="segmented" role="group" aria-label="Tipo de gráfico">
+                <button class="segmented__btn segmented__btn--active" type="button">Pizza</button>
+                <button class="segmented__btn" type="button">Barras</button>
+              </div>
+            </div>
+
+            <div class="chart__canvasWrap">
+              <!-- A gente pluga Chart.js depois -->
+              <canvas id="chartCategories" height="220" aria-label="Gráfico de categorias"></canvas>
+              <div class="chart__empty" id="chartEmpty">
+                <p>Seu gráfico aparece aqui quando houver despesas.</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="card breakdown">
+            <div class="card__head">
+              <div>
+                <h2 class="card__title">Resumo por categoria</h2>
+                <p class="card__subtitle">Top categorias do mês</p>
+              </div>
+            </div>
+
+            <ul class="breakdown__list" id="breakdownList">
+              <!-- Placeholder visual -->
+              <li class="breakdown__item">
+                <span class="dot" aria-hidden="true"></span>
+                <span class="breakdown__name">Alimentação</span>
+                <span class="breakdown__value">R$ 0,00</span>
+              </li>
+              <li class="breakdown__item">
+                <span class="dot" aria-hidden="true"></span>
+                <span class="breakdown__name">Transporte</span>
+                <span class="breakdown__value">R$ 0,00</span>
+              </li>
+              <li class="breakdown__item">
+                <span class="dot" aria-hidden="true"></span>
+                <span class="breakdown__name">Moradia</span>
+                <span class="breakdown__value">R$ 0,00</span>
+              </li>
+            </ul>
+
+            <div class="breakdown__footer">
+              <button class="btn btn--ghost w100" type="button" id="btnClear">
+                Limpar dados (local)
+              </button>
+            </div>
+          </article>
+        </section>
+
+        <!-- Transactions -->
+        <section class="card table" id="transacoes" aria-label="Transações">
+          <div class="card__head">
+            <div>
+              <h2 class="card__title">Transações</h2>
+              <p class="card__subtitle">Entradas e saídas registradas</p>
+            </div>
+
+            <div class="table__actions">
+              <div class="field field--small">
+                <label for="search" class="field__label">Buscar</label>
+                <input class="field__input" id="search" type="search" placeholder="ex: mercado, uber..." />
+              </div>
+
+              <div class="field field--small">
+                <label for="typeFilter" class="field__label">Tipo</label>
+                <select class="field__input" id="typeFilter">
+                  <option value="all">Todos</option>
+                  <option value="income">Receitas</option>
+                  <option value="expense">Despesas</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="table__wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Descrição</th>
+                  <th>Categoria</th>
+                  <th>Data</th>
+                  <th class="right">Valor</th>
+                  <th class="right">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="txBody">
+                <!-- Placeholder -->
+                <tr class="empty-row">
+                  <td colspan="5">
+                    Sem transações ainda. Clique em <strong>+ Nova transação</strong>.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <footer class="footer" id="config">
+          <p>
+            Feito com ❤️ em HTML, CSS e JS puro. Dados salvos no <strong>LocalStorage</strong>.
+          </p>
+        </footer>
+      </main>
+    </div>
+
+    <!-- Modal: Add transaction -->
+    <div class="modal" id="modal" aria-hidden="true">
+      <div class="modal__overlay" id="modalOverlay"></div>
+
+      <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal__head">
+          <h3 class="modal__title" id="modalTitle">Nova transação</h3>
+          <button class="icon-btn" id="btnClose" aria-label="Fechar">✕</button>
+        </div>
+
+        <form class="form" id="txForm">
+          <div class="form__row">
+            <div class="field w100">
+              <label class="field__label" for="desc">Descrição</label>
+              <input class="field__input" id="desc" name="desc" placeholder="Ex: Mercado" required />
+            </div>
+          </div>
+
+          <div class="form__row">
+            <div class="field w100">
+              <label class="field__label" for="category">Categoria</label>
+              <select class="field__input" id="category" name="category" required>
+                <option value="Alimentação">Alimentação</option>
+                <option value="Transporte">Transporte</option>
+                <option value="Lazer">Lazer</option>
+                <option value="Moradia">Moradia</option>
+                <option value="Saúde">Saúde</option>
+                <option value="Outros">Outros</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form__row two">
+            <div class="field w100">
+              <label class="field__label" for="date">Data</label>
+              <input class="field__input" type="date" id="date" name="date" required />
+            </div>
+
+            <div class="field w100">
+              <label class="field__label" for="amount">Valor (R$)</label>
+              <input class="field__input" id="amount" name="amount" inputmode="decimal" placeholder="Ex: 59,90" required />
+              <small class="helper">Use o tipo abaixo para definir receita/despesa.</small>
+            </div>
+          </div>
+
+          <div class="form__row">
+            <div class="field w100">
+              <label class="field__label" for="type">Tipo</label>
+              <div class="radio">
+                <label class="radio__item">
+                  <input type="radio" name="type" value="income" checked />
+                  <span>Receita</span>
+                </label>
+                <label class="radio__item">
+                  <input type="radio" name="type" value="expense" />
+                  <span>Despesa</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal__actions">
+            <button class="btn btn--ghost" type="button" id="btnCancel">Cancelar</button>
+            <button class="btn btn--primary" type="submit">Salvar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
